@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ARCHIVE-0</title>
+<meta name="theme-color" content="#070c0f">
+<meta name="description" content="ARCHIVE-0: tarayıcı tabanlı interaktif gizem ve hayatta kalma oyun platformu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles/theme.css">
+</head>
+<body>
+
+<section id="intro" class="intro" aria-label="Oturum başlatma">
+  <div class="intro-inner">
+    <h1 class="intro-title">ARCHIVE-0</h1>
+    <pre id="boot-log" class="boot-log" aria-live="polite"></pre>
+    <div id="intro-actions" class="intro-actions" hidden>
+      <button id="btn-start" class="btn btn-primary" type="button">Oturumu başlat</button>
+      <button id="btn-silent" class="btn" type="button">Sessiz başlat</button>
+    </div>
+    <p class="intro-note">Ses için kulaklık önerilir. Tarayıcılar sesi yalnızca bir etkileşimden sonra başlatır.</p>
+  </div>
+</section>
+
+<div id="app" class="app" hidden>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">ARCHIVE-0</span>
+      <span class="brand-sub">Terminal 0.1</span>
+    </div>
+    <dl class="session">
+      <div><dt>Oturum</dt><dd id="session-id">-</dd></div>
+      <div><dt>Yerel saat</dt><dd id="clock">--:--:--</dd></div>
+    </dl>
+    <div class="audio-ctl">
+      <button id="btn-audio" class="btn btn-sm" type="button" aria-pressed="false">Ses kapalı</button>
+      <label class="vol"><span class="sr">Ses düzeyi</span><input id="vol" type="range" min="0" max="100" value="70"></label>
+    </div>
+  </header>
+
+  <main class="main">
+    <div id="lobby" class="lobby">
+      <section class="panel registry" aria-labelledby="reg-title">
+        <header class="panel-head"><h1 id="reg-title">Açık dosyalar</h1><span class="meta">3 kayıt</span></header>
+        <div id="registry" class="registry-list" role="group" aria-label="Oyun modları"></div>
+        <p class="hint">Seçmek için 1, 2 veya 3. Açmak için Enter.</p>
+      </section>
+
+      <section id="dossier" class="panel dossier" aria-live="polite"></section>
+
+      <section class="panel signal" aria-labelledby="sig-title">
+        <header class="panel-head"><h2 id="sig-title">Hat izleme</h2><span id="sig-state" class="meta">Ses kapalı</span></header>
+        <canvas id="scope" class="scope" aria-label="Canlı ses spektrumu"></canvas>
+        <dl id="sig-kv" class="kv">
+          <div><dt>Seviye</dt><dd id="kv-level">-</dd></div>
+          <div><dt>Tepe frekans</dt><dd id="kv-peak">-</dd></div>
+          <div><dt>Örnekleme</dt><dd id="kv-rate">-</dd></div>
+        </dl>
+      </section>
+    </div>
+
+    <section id="scene" class="scene" hidden aria-labelledby="scene-title">
+      <header class="scene-bar">
+        <button id="btn-back" class="btn btn-sm" type="button">Lobiye dön</button>
+        <h2 id="scene-title" tabindex="-1"></h2>
+        <span id="scene-meta" class="meta"></span>
+      </header>
+      <div id="scene-stage" class="scene-stage"></div>
+    </section>
+  </main>
+
+  <footer class="statusbar">
+    <span id="status-log" class="status-log" role="status">Sistem hazır</span>
+    <span id="status-audio" class="meta">Ses: kapalı</span>
+  </footer>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
