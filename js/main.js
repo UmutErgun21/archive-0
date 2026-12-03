@@ -1,4 +1,5 @@
 import { AudioEngine } from './audio.js';
+import { mountArctic, getArchiveSummary } from './case-arctic.js';
 
 const audio = new AudioEngine();
 const $ = (s, r = document) => r.querySelector(s);
@@ -13,8 +14,8 @@ const MODES = [
     id: 'arctic', code: 'ARC-01', title: 'Arktik hayatta kalma', tag: 'Kaynak yönetimi', sound: 'arctic',
     status: { label: 'Hazır', tone: 'ok' },
     brief: 'Kuzey kıyısındaki terk edilmiş bir araştırma istasyonunda mahsur kalan teknisyeni yönetirsin. Isı, yakıt ve görüş her saat azalır; her karar başka bir kaynaktan öder.',
-    params: [['Süre', '38–52 dk'], ['Risk', '%71,4'], ['Kıtlık katsayısı', '1,63'], ['Kayıt', '6 kontrol noktası'], ['Girdi', 'Fare, klavye, dokunma']],
-    rules: ['Kontrol noktaları dışındaki ilerleme kaybolur.', 'Fırtına evresinde envanter erişimi kısıtlanır.', 'Ölümde son kontrol noktasına dönülür; harcanan kaynak geri gelmez.'],
+    params: [['Süre', '38–52 dk'], ['Risk', '%71,4'], ['Kıtlık katsayısı', '1,63'], ['Kayıt', 'Kalıcı arşiv, 5 son'], ['Girdi', 'Fare, klavye, dokunma']],
+    rules: ['Bulunan belgeler ve koordinatlar arşivde kalıcıdır.', 'Fırtına evresinde envanter erişimi kısıtlanır.', 'Her son arşive işlenir; yeni oynayış kaynaklarla sıfırdan başlar.'],
   },
   {
     id: 'radio', code: 'RAD-02', title: 'Telsiz frekans operatörü', tag: 'Sinyal çözümleme', sound: 'radio',
@@ -52,36 +53,7 @@ function log(msg) {
 
 /* ---------- Scenes (modular: add a key with mount(stage, api) -> cleanup) ---------- */
 const SCENES = {
-  arctic: {
-    mount(stage, api) {
-      stage.innerHTML = `
-        <div class="scene-grid">
-          <table class="data"><caption>Durum göstergeleri</caption><tbody>
-            <tr><th scope="row">Çekirdek ısısı</th><td id="a-heat"></td></tr>
-            <tr><th scope="row">Isı kaybı</th><td id="a-loss"></td></tr>
-            <tr><th scope="row">Görüş mesafesi</th><td id="a-vis"></td></tr>
-            <tr><th scope="row">Yakıt</th><td>18,7 L</td></tr>
-          </tbody></table>
-          <div class="control">
-            <label for="wind">Rüzgar şiddeti</label>
-            <output id="wind-out" for="wind"></output>
-            <input id="wind" type="range" min="0" max="100" value="35">
-          </div>
-        </div>`;
-      const wind = $('#wind', stage);
-      const update = () => {
-        const w = +wind.value;
-        api.audio.setWind(w / 100);
-        $('#wind-out', stage).textContent = pct(w);
-        $('#a-heat', stage).textContent = num(36.9 - 0.021 * w) + ' °C';
-        $('#a-loss', stage).textContent = num(84 + 1.37 * w) + ' W';
-        $('#a-vis', stage).textContent = Math.round(240 - 1.9 * w) + ' m';
-      };
-      wind.addEventListener('input', update);
-      update();
-      return () => api.audio.setWind(0.35);
-    },
-  },
+  arctic: { mount: mountArctic },
 
   radio: {
     mount(stage, api) {
@@ -184,6 +156,7 @@ function closeScene() {
   audio.click('latch');
   const row = $(`.row[data-id="${selectedId}"]`);
   if (row) row.focus();
+  renderDossier(byId(selectedId));
   log('Lobiye dönüldü');
 }
 
@@ -204,10 +177,15 @@ function renderRegistry() {
 }
 
 function renderDossier(m) {
+  let params = m.params;
+  if (m.id === 'arctic') {
+    const a = getArchiveSummary();
+    params = [...m.params, ['Arşiv ilerlemesi', `${a.endings}/${a.endingsTotal} son, ${a.docs}/${a.docsTotal} belge`]];
+  }
   $('#dossier').innerHTML = `
     <header class="panel-head"><h2>${m.title}</h2><span class="meta">${m.code}</span></header>
     <p class="brief">${m.brief}</p>
-    <dl class="params">${m.params.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+    <dl class="params">${params.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
     <h3>Kurallar</h3>
     <ul class="rules">${m.rules.map((r) => `<li>${r}</li>`).join('')}</ul>
     <div class="actions">
